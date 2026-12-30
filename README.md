@@ -41,6 +41,33 @@ float x7 = ((((((((((uv))/((1.0))))/((0.1))))/((((time))/((10.0))))).y))/((2.25)
 [... continues ...]
 ```
 
+## Running it
+
+The server needs [stack](https://docs.haskellstack.org/) and GHC 9.10.1:
+
+```
+stack run sdf      # http://localhost:8000/ and http://localhost:8000/infinity.html
+```
+
+`src/Routes.hs` lists the animations. The server, the standalone app and the Android
+app all take them from there.
+
+**Standalone app** (`app/standalone`): `stack run sdf-app`, or `stack run sdf-app -- filaoa`
+for a particular route. Left and right change route, space makes a new random version,
+`i` goes to infinity, `f` is full screen. `mac/build.sh` also makes `mac/build/sdf.app`.
+
+**Mac screensaver** (`mac`): `mac/build.sh install`, then choose sdf in System
+Preferences. On Apple silicon this needs an Intel GHC; see the top of that script.
+
+**Android** (`android`): `android/build.sh` makes `android/build/sdf.apk`. The generator
+runs on the phone, compiled to WebAssembly by
+[ghc-wasm](https://github.com/haskell-wasm/ghc-wasm-meta) (`FLAVOUR=9.10`). Tap for the
+menu, swipe to change route.
+
+**Checks**: `sdf-app --test <dir>` draws every route to a file and times infinity.
+`test/pages.mjs` does the same for the web pages in Chrome, and `mac/test-saver.m` for
+the screensaver.
+
 [Live demo here.](http://34.148.179.16:8000/infinity.html)
 
 TODO:
