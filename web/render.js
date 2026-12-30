@@ -38,10 +38,13 @@ async function compile(gl, fragmentShader) {
   return twgl.createProgramInfoFromProgram(gl, program);
 }
 
-// Calls frame(seconds) every frame; it returns the program and uniforms to draw.
+// Calls frame(seconds) every frame; it returns the layers to draw, each a
+// program, its uniforms, and how opaque it is.
 // With `adaptive`, starts at full device resolution and lowers it if slow.
 function start(canvas, gl, { adaptive = false } = {}, frame) {
   const bufferInfo = twgl.createBufferInfoFromArrays(gl, { position: { numComponents: 2, data: [-1, -1, 3, -1, -1, 3] } });
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
   let scale = adaptive ? Math.min(window.devicePixelRatio, 2) : 1;
   let stopped = false, last, slow = 0;
   function render(ms) {
@@ -55,22 +58,27 @@ function start(canvas, gl, { adaptive = false } = {}, frame) {
     last = ms;
     twgl.resizeCanvasToDisplaySize(canvas, scale);
     gl.viewport(0, 0, canvas.width, canvas.height);
-    const { program, uniforms } = frame(ms / 1000);
-    gl.useProgram(program.program);
-    twgl.setBuffersAndAttributes(gl, program, bufferInfo);
-    twgl.setUniforms(program, { resolution: [canvas.width, canvas.height], ...uniforms });
-    twgl.drawBufferInfo(gl, bufferInfo);
+    for (const { program, uniforms, opacity } of frame(ms / 1000)) {
+      gl.blendColor(0, 0, 0, opacity);
+      gl.useProgram(program.program);
+      twgl.setBuffersAndAttributes(gl, program, bufferInfo);
+      twgl.setUniforms(program, { resolution: [canvas.width, canvas.height], ...uniforms });
+      twgl.drawBufferInfo(gl, bufferInfo);
+    }
     requestAnimationFrame(render);
   }
   requestAnimationFrame(render);
   return () => { stopped = true; };
 }
 
+// The pages show the canvas opaque, whatever alpha the shaders produce.
+const getContext = (canvas) => canvas.getContext('webgl2', { alpha: false });
+
 // Both of these resolve to a function that stops the animation.
 
-export async function playSingle(canvas, fragmentShader, options) {
-  const gl = canvas.getContext('webgl2');
-  const program = await compile(gl, fragmentShader);
+export async function playSingle(canvas, shader, options) {
+  const gl = getContext(canvas);
+  const program = await compile(gl, shader);
   let mx = 0, my = 0, t0;
   const move = (e) => {
     mx = e.offsetX * canvas.width / canvas.clientWidth;
@@ -80,7 +88,7 @@ export async function playSingle(canvas, fragmentShader, options) {
   canvas.addEventListener('pointermove', move);
   const stop = start(canvas, gl, options, (now) => {
     t0 ??= now;
-    return { program, uniforms: { time: now - t0, mx, my } };
+    return [{ program, uniforms: { time: now - t0, mx, my }, opacity: 1 }];
   });
   return () => {
     stop();
@@ -90,17 +98,14 @@ export async function playSingle(canvas, fragmentShader, options) {
   };
 }
 
-export async function playInfinity(canvas, template, getFunction, options) {
-  const gl = canvas.getContext('webgl2');
+export async function playInfinity(canvas, getShader, options) {
+  const gl = getContext(canvas);
   let stopped = false;
 
-  // Resolves to the shader that blends from `one` to a new shape.
-  async function blendFrom(one) {
+  async function newShape() {
     for (;;) {
-      const two = await getFunction();
-      const functions = `vec4 one(vec2 uv, float time) {\n${one}}\nvec4 two(vec2 uv, float time) {\n${two}}\n`;
       try {
-        return { program: await compile(gl, template.replace('FUNCTIONS_HERE', () => functions)), two };
+        return await compile(gl, await getShader());
       } catch (e) {
         if (stopped || gl.isContextLost()) throw e;
         console.error(e);
@@ -108,27 +113,34 @@ export async function playInfinity(canvas, template, getFunction, options) {
     }
   }
 
-  let current = await blendFrom(await getFunction());
-  let next, stepStart;
-  // Prepared a whole step ahead, so it is ready when it is needed.
-  const prepare = () => { blendFrom(current.two).then(n => { next = n; }, console.error); };
+  // Fades from shape `one` to shape `two`, which is ready well before it is needed.
+  let one = await newShape(), two, stepStart;
+  const prepare = () => newShape().then(shape => { two = shape; }, console.error);
   prepare();
   const stop = start(canvas, gl, options, (now) => {
     stepStart ??= now;
-    if (now - stepStart >= stepDuration && next) {
-      gl.deleteProgram(current.program.program);
-      current = next;
-      next = undefined;
+    if (now - stepStart >= stepDuration && two) {
+      gl.deleteProgram(one.program);
+      one = two;
+      two = undefined;
       // Normally exactly one step later; after a pause, start afresh.
       stepStart = now - stepStart < 2 * stepDuration ? stepStart + stepDuration : now;
       prepare();
     }
     const t = now - stepStart;
     const x = Math.min(1, Math.max(0, (t - playDuration) / transitionDuration));
-    return {
-      program: current.program,
-      uniforms: { oneTime: t, twoTime: t - stepDuration, blend: x * x * (3 - 2 * x) },
-    };
+    const layers = [{ program: one, uniforms: { time: t }, opacity: 1 }];
+    // Also once when it is new, invisibly, as the first time is slow.
+    if (two && (x > 0 || !two.drawn)) {
+      two.drawn = true;
+      layers.push({ program: two, uniforms: { time: t - stepDuration }, opacity: x * x * (3 - 2 * x) });
+    }
+    return layers;
   });
-  return () => { stopped = true; stop(); };
+  return () => {
+    stopped = true;
+    stop();
+    gl.deleteProgram(one.program);
+    if (two) gl.deleteProgram(two.program);
+  };
 }

@@ -32,14 +32,12 @@ app request respond = do
 -- Everything that is not an animation
 files :: M.Map String (IO Response)
 files = M.fromList
-  [ ("function", plain <$> getShapeFunction)
-  , ("infinity-main.glsl", return $ plain (infinityTemplate WebGL2))
+  [ ("function", text ok200 "text/plain; charset=utf-8" . singleShader WebGL2 <$> infinityShape)
   , ("infinity.html", file "text/html" "web/infinity.html")
   , ("render.js", file "application/javascript" "web/render.js")
   , ("twgl-full.module.js", file "application/javascript" "web/twgl-full.module.js")
   , ("favicon.ico", return $ responseLBS notFound404 [] "") ]
   where file contentType path = responseLBS ok200 [("Content-Type", contentType)] <$> LBS.readFile path
-        plain = text ok200 "text/plain; charset=utf-8"
 
 -- A named route, or a command such as /winky
 animation :: String -> IO Response

@@ -13,8 +13,7 @@
   <canvas id="c"></canvas>
   <script type="module">
     import { playInfinity } from './render.js';
-    const get = async (url) => (await fetch(url)).text();
-    playInfinity(document.getElementById('c'), await get('/infinity-main.glsl'), () => get('/function'));
+    playInfinity(document.getElementById('c'), async () => (await fetch('/function')).text());
   </script>
 </body>
 </html>

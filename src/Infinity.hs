@@ -1,17 +1,18 @@
+-- | infinity plays a new random shape every few seconds, fading between them.
 module Infinity
-( getShapeFunction
+( infinityShape
 , playDuration
 , transitionDuration ) where
 
-import Compile
+import Color
+import E
 import Random
 
--- Seconds a shape is shown alone, and seconds spent blending into the next.
+-- Seconds a shape is shown alone, and seconds spent fading into the next.
 -- web/render.js has the same two numbers.
 playDuration, transitionDuration :: Double
 playDuration = 5.0
 transitionDuration = 2.0
 
--- | The body of a GLSL function returning the color of a random shape.
-getShapeFunction :: IO String
-getShapeFunction = compileFunction <$> crecipes
+infinityShape :: IO Color
+infinityShape = crecipes

@@ -1,5 +1,7 @@
 out
 misc
 .stack-work
-index.html
+/index.html
 dist-newstyle
+android/build
+mac/build

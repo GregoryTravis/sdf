@@ -1,0 +1,3 @@
+-- Builds the generator to WebAssembly; used by android/build.sh.
+packages: ../sdf.cabal
+allow-newer: all:base, all:template-haskell

@@ -71,4 +71,4 @@ executable sdf-wasm
   if arch(wasm32)
     build-depends:     ghc-experimental
   ghc-options:         -no-hs-main -optl-mexec-model=reactor
-                       "-optl-Wl,--export=hs_init,--export=routeNames,--export=single,--export=infinityFunction,--export=infinityMain"
+                       "-optl-Wl,--export=hs_init,--export=routeNames,--export=single,--export=infinity"

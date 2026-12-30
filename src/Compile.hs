@@ -2,7 +2,6 @@
 
 module Compile
 ( compileBinding
-, compileFunction
 , compileSingle
 , getTaps
 ) where
@@ -127,17 +126,6 @@ compileBinding var e = compileE var e
 compileSingle :: (Show a, GlslType a) => E a -> String
 compileSingle = compileBinding "topColor"
 -- compileSingle e = compileGroup (share e) "topColor"
-
--- Should add return, functions, etc to the DSL
--- public
-compileFunction :: (Show a, GlslType a) => E a -> String
-compileFunction e = compileBinding "toppppp" e ++ "return toppppp;\n"
--- compileFunction e =
---   let top = "toppppp"
---       bindings = compileGroup (share e) top
---       -- all = "vec4 " ++ name ++ "() {\n" ++ bindings ++ "return " ++ top ++ ";\n}\n"
---       all = bindings ++ "return " ++ top ++ ";\n"
---    in all
 
 data DSN where
   DSN :: StableName (E a) -> DSN

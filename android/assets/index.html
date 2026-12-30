@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>sdf</title>
+  <style>
+    body { margin: 0; background: black; overflow: hidden; font: 16px sans-serif; -webkit-user-select: none; user-select: none; }
+    #stage canvas { display: block; position: fixed; width: 100vw; height: 100vh; touch-action: none; }
+    #bar { position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%); display: flex; gap: 8px; transition: opacity .3s; }
+    #bar.hidden { opacity: 0; pointer-events: none; }
+    #bar > * { height: 48px; min-width: 48px; border: 0; border-radius: 24px; background: rgba(30,30,40,.85); color: white; font: inherit; padding: 0 16px; }
+    #bar select { width: 150px; text-overflow: ellipsis; }
+    #message { position: fixed; top: 45%; width: 100%; text-align: center; color: #aaa; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="message">loading</div>
+  <div id="bar" class="hidden">
+    <button id="prev" aria-label="Previous">&#x2039;</button>
+    <select id="route" aria-label="Animation"></select>
+    <button id="next" aria-label="Next">&#x203a;</button>
+    <button id="again">new</button>
+  </div>
+  <script type="module">
+    import { loadGenerator } from './generator.js';
+    import { playSingle, playInfinity } from './render.js';
+
+    const $ = id => document.getElementById(id);
+    const stage = $('stage'), select = $('route'), bar = $('bar'), message = $('message');
+    const options = { adaptive: true };
+    let stop, playing = 0, usesMouse = false, hideTimer;
+
+    function showBar() {
+      bar.classList.remove('hidden');
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => bar.classList.add('hidden'), 4000);
+    }
+
+    try {
+      const generator = await loadGenerator();
+      const names = ['infinity', ...(await generator.routeNames()).split('\n').slice(0, -1)];
+      // The route with no name is the server's "/"
+      for (const name of names) select.add(new Option(name || 'random', name));
+
+      const play = async (name) => {
+        const mine = ++playing;
+        select.value = name;
+        localStorage.setItem('route', name);
+        // A canvas of its own, so that nothing is left over from the last one
+        const canvas = document.createElement('canvas');
+        try {
+          let start;
+          if (name === 'infinity') {
+            usesMouse = false;
+            start = playInfinity(canvas, () => generator.infinity(), options);
+          } else {
+            const shader = await generator.single(name);
+            usesMouse = shader.includes('(mouse)');
+            start = playSingle(canvas, shader, options);
+          }
+          stage.append(canvas);
+          const stopThis = await start;
+          const finish = () => {
+            stopThis();
+            canvas.getContext('webgl2').getExtension('WEBGL_lose_context')?.loseContext();
+            canvas.remove();
+          };
+          // Another was chosen while this one was being prepared
+          if (mine !== playing) return finish();
+          stop?.();
+          stop = finish;
+          message.textContent = '';
+        } catch (e) {
+          canvas.remove();
+          console.error(e);
+          if (mine === playing) message.textContent = String(e).slice(0, 300);
+        }
+      };
+      const move = d => play(names[(names.indexOf(select.value) + d + names.length) % names.length]);
+
+      $('prev').onclick = () => { showBar(); move(-1); };
+      $('next').onclick = () => { showBar(); move(1); };
+      $('again').onclick = () => { showBar(); play(select.value); };
+      select.onchange = () => { showBar(); play(select.value); };
+
+      // Tap for the buttons; swipe to change, unless dragging is the mouse.
+      let down;
+      stage.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
+      stage.addEventListener('pointerup', e => {
+        if (!down) return;
+        const dx = e.clientX - down.x, dy = e.clientY - down.y;
+        down = undefined;
+        if (Math.hypot(dx, dy) < 10) showBar();
+        else if (!usesMouse && Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
+      });
+
+      const saved = localStorage.getItem('route');
+      showBar();
+      await play(names.includes(saved) ? saved : 'infinity');
+    } catch (e) {
+      console.error(e);
+      message.textContent = String(e);
+    }
+  </script>
+</body>
+</html>

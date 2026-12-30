@@ -3,11 +3,7 @@
 module Shader
 ( Target(..)
 , vertexShader
-, singleShader
-, infinityShader
-, infinityTemplate ) where
-
-import qualified Data.Text as T
+, singleShader ) where
 
 import Color
 import Compile
@@ -44,22 +40,3 @@ singleShader target color = header target ++ common ++ unlines
   , compileSingle color
   , "  fragColor = topColor;"
   , "}" ]
-
--- | Blends two shapes. The times and the blend are computed by the caller, in
--- double precision, so that they stay accurate however long it has been running.
-infinityTemplate :: Target -> String
-infinityTemplate target = header target ++ common ++ unlines
-  [ "uniform float oneTime;"
-  , "uniform float twoTime;"
-  , "uniform float blend;"
-  , "FUNCTIONS_HERE"
-  , "void main() {"
-  , "  vec2 uv = toUV(gl_FragCoord.xy);"
-  , "  fragColor = mix(one(uv, oneTime), two(uv, twoTime), blend);"
-  , "}" ]
-
-infinityShader :: Target -> String -> String -> String
-infinityShader target one two =
-  T.unpack $ T.replace (T.pack "FUNCTIONS_HERE") (T.pack functions) (T.pack $ infinityTemplate target)
-  where functions = function "one" one ++ function "two" two
-        function name body = "vec4 " ++ name ++ "(vec2 uv, float time) {\n" ++ body ++ "}\n"
