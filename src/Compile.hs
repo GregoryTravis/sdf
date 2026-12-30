@@ -131,7 +131,7 @@ compileSingle = compileBinding "topColor"
 -- Should add return, functions, etc to the DSL
 -- public
 compileFunction :: (Show a, GlslType a) => E a -> String
-compileFunction = compileBinding "toppppp"
+compileFunction e = compileBinding "toppppp" e ++ "return toppppp;\n"
 -- compileFunction e =
 --   let top = "toppppp"
 --       bindings = compileGroup (share e) top

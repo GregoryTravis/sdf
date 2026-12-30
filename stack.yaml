@@ -42,9 +42,11 @@ packages:
 #   commit: e7b331f14bcffb8367cd58fbfc8b40ec7642100a
 #
 extra-deps:
+           - GLFW-b-3.3.9.1
+           - bindings-GLFW-3.3.9.2
+           - bindings-DSL-1.0.25
            - MonadRandom-0.6.2.1@sha256:41658e853fe97b97aa92f752300c82e6d7a7ab99bea425160e2746a1a7eb79dd,1389
            - base16-bytestring-1.0.2.0@sha256:a694e88f9ec9fc79f0b03f233d3fea592b68f70a34aac2ddb5bcaecb6562e2fd,2630
-           - criterion-1.6.4.1@sha256:3aced557b21cc501ea80336f3c0997a6132cc358976596ccb00784bff6644b0b,5119
            - firefly-0.2.1.0@sha256:e9d73486464c3e223ec457e02b30ddd5b550fdbf6292b268c64581e2b07d888b,1519
            - hashable-1.5.1.0@sha256:140fc5adad166f7b527567cbd26ff481e8da4a66bdfc84be3ddf28dbeb66f275,5787
            - http-types-0.12.4@sha256:c8bdda528c9d74dea90effb30958fdacdb09b116c61a63b6f1b233ffea72b776,2276
@@ -62,7 +64,6 @@ extra-deps:
            - cassava-0.5.4.1@sha256:2e55c02c5e64f642c49d1a41734264e37d329ca04fa404e7f435fe6ed4df92ef,5150
            - code-page-0.2.1@sha256:fe596b0f421abd2894fdb7049b3d76230eb1de6e04e9f635e2695dd55ded856e,2427
            - cookie-0.5.1@sha256:92b8ad295f6ce2a2c76a16747d62002c21421a5b007cc9b50cdd9ae085ff0f26,1520
-           - criterion-measurement-0.2.3.0@sha256:5d337a2d833839254636731cefa456c57f2c5f6d7ee0ff440459149ad1f9cb7c,2068
            - js-chart-2.9.4.1@sha256:0f4bc23d19ac869ec0cbdbd7596a5074ba4be68e85fa5bb76a3bed559907b3bc,1802
            - microstache-1.0.3@sha256:86a55f331563ea2e4a16f62c13fe601e1a9d0377d479bf6d5f03ccb3bedc188e,3067
            - mwc-random-0.15.3.0@sha256:1d1a156d989c6a8cada44437bf10ad1cbd720e192850b577fcef8c023e7181c9,4539

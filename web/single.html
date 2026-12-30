@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>sdf</title>
+  <style>
+    body { margin: 0; background: black; }
+    canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <script id="fs" type="notjs">SHADER_ASDF</script>
+  <script type="module">
+    import { playSingle } from './render.js';
+    playSingle(document.getElementById('c'), document.getElementById('fs').text);
+  </script>
+</body>
+</html>

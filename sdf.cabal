@@ -1,38 +1,23 @@
+cabal-version:       3.0
 name:                sdf
 version:             0.1.0.0
--- synopsis:
--- description:
---homepage:            https://github.com/githubuser/loopo#readme
-license:             BSD3
---license-file:        LICENSE
+license:             BSD-3-Clause
 author:              Author name here
 maintainer:          example@example.com
 copyright:           2019 Author name here
 category:            Web
 build-type:          Simple
-cabal-version:       >=1.10
---extra-source-files:  README.md
 
-executable sdf
+-- The shader generator: the EDSL, all the animations, and the GLSL around them.
+library
   hs-source-dirs:      src
-  main-is:             Main.hs
-  ghc-options:        -threaded
-  other-modules:       Util, Template, E, Compile, Lib, Transform, BinOp, Grid, Prim, Random, Funs, Server, Color,
-                       Infinity, Single, Alg, Interactive, Commander, Test, DropShadows, Composition, Tap, Bsp, Seq
+  exposed-modules:     Alg, BinOp, Bsp, Color, Commander, Compile, Composition, DropShadows, E, Funs, Grid,
+                       Infinity, Interactive, Lib, Prim, Random, Routes, Seq, Shader, Tap, Transform, Util
   default-language:    Haskell2010
   build-depends:       base >= 4.7 && < 5
-                     , async
-                     , base16-bytestring
-                     , bytestring
                      , containers
-                     -- , contravariant
-                     , criterion
                      , deepseq
                      , hashable
-                     , http-types
-                     , firefly
-                     -- , directory
-                     -- , cryptohash-md5
                      , mtl
                      , MonadRandom
                      , pretty-simple
@@ -41,4 +26,49 @@ executable sdf
                      , text
                      , time
                      , unordered-containers
-                     , wai
+
+-- Draws the shaders with OpenGL; used by the standalone app and the screensaver.
+library native
+  if arch(wasm32)
+    buildable:         False
+  hs-source-dirs:      native
+  exposed-modules:     GL, Player
+  default-language:    Haskell2010
+  build-depends:       base, bytestring, sdf
+  if os(darwin)
+    frameworks:        OpenGL
+  else
+    extra-libraries:   GL
+
+-- Web server
+executable sdf
+  if arch(wasm32)
+    buildable:         False
+  hs-source-dirs:      app/server
+  main-is:             Main.hs
+  ghc-options:         -threaded
+  other-modules:       Server, Single, Template, Test
+  default-language:    Haskell2010
+  build-depends:       base, sdf, bytestring, containers, http-types, text, wai, warp
+
+-- Standalone app
+executable sdf-app
+  if arch(wasm32)
+    buildable:         False
+  hs-source-dirs:      app/standalone
+  main-is:             Main.hs
+  default-language:    Haskell2010
+  build-depends:       base, sdf, sdf:native, bytestring, GLFW-b
+
+-- Generator for the Android app
+executable sdf-wasm
+  if !arch(wasm32)
+    buildable:         False
+  hs-source-dirs:      app/wasm
+  main-is:             Main.hs
+  default-language:    Haskell2010
+  build-depends:       base, sdf
+  if arch(wasm32)
+    build-depends:     ghc-experimental
+  ghc-options:         -no-hs-main -optl-mexec-model=reactor
+                       "-optl-Wl,--export=hs_init,--export=routeNames,--export=single,--export=infinityFunction,--export=infinityMain"

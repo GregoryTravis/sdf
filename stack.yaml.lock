@@ -5,6 +5,27 @@
 
 packages:
 - completed:
+    hackage: GLFW-b-3.3.9.1@sha256:5033d900d04402942309bad4c0d124627947d6652f165407a147a6d669d88e21,2313
+    pantry-tree:
+      sha256: 3e2860265a7e454d399765ceee84e743cf0496c711715ff5bcde34138f344ac1
+      size: 482
+  original:
+    hackage: GLFW-b-3.3.9.1
+- completed:
+    hackage: bindings-GLFW-3.3.9.2@sha256:8be764c9e1582fa17be4dc1e1a3835223a270ce0ea787109f46d48c968fde9d6,6183
+    pantry-tree:
+      sha256: 99d0f8769cfed0a034a102a0ceb7ea838b7b739fe6253c05479bb3dbd7cbb200
+      size: 4544
+  original:
+    hackage: bindings-GLFW-3.3.9.2
+- completed:
+    hackage: bindings-DSL-1.0.25@sha256:a469ff5e6a5b94c3781b4b458cedca744eb5b497ef838902151ec912aa5aed57,1507
+    pantry-tree:
+      sha256: 5e594ee30dddcfb779e4dc86d995de553591a395a1d8f7bf43c0d7ed91ba4ddb
+      size: 381
+  original:
+    hackage: bindings-DSL-1.0.25
+- completed:
     hackage: MonadRandom-0.6.2.1@sha256:41658e853fe97b97aa92f752300c82e6d7a7ab99bea425160e2746a1a7eb79dd,1389
     pantry-tree:
       sha256: 1a79fd41280c4e094197dd6352800d7de30cdac9be01a6da509ca6afeb64a1f7
@@ -18,13 +39,6 @@ packages:
       size: 595
   original:
     hackage: base16-bytestring-1.0.2.0@sha256:a694e88f9ec9fc79f0b03f233d3fea592b68f70a34aac2ddb5bcaecb6562e2fd,2630
-- completed:
-    hackage: criterion-1.6.4.1@sha256:3aced557b21cc501ea80336f3c0997a6132cc358976596ccb00784bff6644b0b,5119
-    pantry-tree:
-      sha256: efde8154afea7cea17204f27059869c62acb94b0d1412f68a005dcd1818457c9
-      size: 2511
-  original:
-    hackage: criterion-1.6.4.1@sha256:3aced557b21cc501ea80336f3c0997a6132cc358976596ccb00784bff6644b0b,5119
 - completed:
     hackage: firefly-0.2.1.0@sha256:e9d73486464c3e223ec457e02b30ddd5b550fdbf6292b268c64581e2b07d888b,1519
     pantry-tree:
@@ -144,13 +158,6 @@ packages:
       size: 312
   original:
     hackage: cookie-0.5.1@sha256:92b8ad295f6ce2a2c76a16747d62002c21421a5b007cc9b50cdd9ae085ff0f26,1520
-- completed:
-    hackage: criterion-measurement-0.2.3.0@sha256:5d337a2d833839254636731cefa456c57f2c5f6d7ee0ff440459149ad1f9cb7c,2068
-    pantry-tree:
-      sha256: 9fc93dc5ad04ebb3b06291688236d059fad54647660a5f90df08390f160abebc
-      size: 726
-  original:
-    hackage: criterion-measurement-0.2.3.0@sha256:5d337a2d833839254636731cefa456c57f2c5f6d7ee0ff440459149ad1f9cb7c,2068
 - completed:
     hackage: js-chart-2.9.4.1@sha256:0f4bc23d19ac869ec0cbdbd7596a5074ba4be68e85fa5bb76a3bed559907b3bc,1802
     pantry-tree:

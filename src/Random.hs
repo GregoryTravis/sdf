@@ -40,7 +40,6 @@ module Random
 import Control.Monad (join)
 import Control.Monad.Random.Class
 import Control.Monad.Random.Strict
-import Criterion.Main
 import qualified Data.Map.Strict as M
 import Data.Maybe
 import System.Random hiding (uniform)
@@ -1149,10 +1148,9 @@ realRandom = do
   return $ smooth white black $ evalShape (scale 0.25 e)
 
 realRandomOsc :: IO Color
-realRandomOsc = undefined
--- realRandomOsc = do
---   e <- shpEval <$> (evalRandIO $ oscRecipe $ sizedProgram 4)
---   return $ smooth white black $ evalShape (scale 0.25 e)
+realRandomOsc = do
+  s <- evalRandIO $ oscRecipe $ shpEval <$> sizedProgram 4
+  return $ smooth white black $ evalShape (scale 0.25 s)
 
 realRandomPile :: IO Color
 realRandomPile = pile 4 rr

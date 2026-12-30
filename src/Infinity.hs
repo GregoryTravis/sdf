@@ -1,20 +1,17 @@
 module Infinity
-( getShapeFunction ) where
+( getShapeFunction
+, playDuration
+, transitionDuration ) where
 
-import qualified Data.Map as M
-
-import Color
 import Compile
 import Random
-import Template
-import Transform
-import Util
 
+-- Seconds a shape is shown alone, and seconds spent blending into the next.
+-- web/render.js has the same two numbers.
+playDuration, transitionDuration :: Double
+playDuration = 5.0
+transitionDuration = 2.0
+
+-- | The body of a GLSL function returning the color of a random shape.
 getShapeFunction :: IO String
-getShapeFunction = do
-  -- spinner <- randSpinner
-  -- let pc = smooth white black $ evalShape spinner
-  pc <- crecipes
-  let glsl = compileFunction pc
-  -- msp glsl
-  return glsl
+getShapeFunction = compileFunction <$> crecipes
