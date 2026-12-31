@@ -1,13 +1,12 @@
 #!/bin/bash
-# Builds android/build/sdf.apk. Needs ghc-wasm (9.10) in ~/.ghc-wasm, the Android
-# SDK (platforms;android-35 and build-tools;35.0.0), and a JDK (17 or later).
+# Builds android/build/sdf.apk. Use "make android", which gets the tools it needs.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-SDK=${ANDROID_HOME:-$HOME/Library/Android/sdk}
+SDK=${ANDROID_HOME:?}
 TOOLS=$SDK/build-tools/35.0.0
 PLATFORM=$SDK/platforms/android-35/android.jar
-WASM=$HOME/.ghc-wasm
+WASM=${WASM:?}
 GHC=$WASM/wasm32-wasi-ghc/bin/wasm32-wasi
 OUT=$PWD/build
 SHIM_VERSION=0.4.2

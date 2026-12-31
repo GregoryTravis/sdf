@@ -5,3 +5,4 @@ misc
 dist-newstyle
 android/build
 mac/build
+.tools

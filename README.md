@@ -43,26 +43,25 @@ float x7 = ((((((((((uv))/((1.0))))/((0.1))))/((((time))/((10.0))))).y))/((2.25)
 
 ## Running it
 
-The server needs [stack](https://docs.haskellstack.org/) and GHC 9.10.1:
-
-```
-stack run sdf      # http://localhost:8000/ and http://localhost:8000/infinity.html
-```
+You need [ghcup](https://www.haskell.org/ghcup/), and Xcode for the Mac app and
+screensaver. `make` lists the commands: `make server`, `make app`, `make saver`,
+`make android` and so on. The Android compilers are downloaded into `.tools` when first
+needed, and `make clean-tools` deletes them.
 
 `src/Routes.hs` lists the animations. The server, the standalone app and the Android
 app all take them from there.
 
 **Standalone app** (`app/standalone`): `stack run sdf-app`, or `stack run sdf-app -- filaoa`
 for a particular route. Left and right change route, space makes a new random version,
-`i` goes to infinity, `f` is full screen. `mac/build.sh` also makes `mac/build/sdf.app`.
+`i` goes to infinity, `f` is full screen. `make app` makes it into `mac/build/sdf.app`.
 
-**Mac screensaver** (`mac`): `mac/build.sh install`, then choose sdf in System
+**Mac screensaver** (`mac`): `make saver`, then choose sdf in System
 Preferences.
 
-**Android** (`android`): `android/build.sh` makes `android/build/sdf.apk`. The generator
-runs on the phone, compiled to WebAssembly by
-[ghc-wasm](https://github.com/haskell-wasm/ghc-wasm-meta) (`FLAVOUR=9.10`). Tap for the
-menu, swipe to change route.
+**Android** (`android`): `make android` makes `android/build/sdf.apk`, and `make phone`
+installs it over USB. The generator runs on the phone, compiled to WebAssembly by
+[ghc-wasm](https://github.com/haskell-wasm/ghc-wasm-meta). Tap for the menu, swipe to
+change route. Building it needs a JDK, 17 or later.
 
 **Checks**: `sdf-app --test <dir>` draws every route to a file and times infinity.
 `test/pages.mjs` does the same for the web pages in Chrome, and `mac/test-saver.m` for
