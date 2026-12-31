@@ -1,10 +1,6 @@
 #!/bin/bash
 # Builds mac/build/sdf.app and mac/build/sdf.saver. With "install", also copies
 # the screensaver to ~/Library/Screen Savers.
-#
-# On Apple silicon, macOS runs screensavers in a process that only takes arm64e or
-# x86_64 code, and GHC cannot make arm64e. So the screensaver is built for x86_64,
-# by an Intel GHC 9.10.1 in ~/.ghc-x86_64 (or $GHC_X86), and runs under Rosetta.
 set -euo pipefail
 cd "$(dirname "$0")"
 OUT=$PWD/build
@@ -40,14 +36,14 @@ echo "== sdf.saver"
 SAVER=$OUT/sdf.saver
 rm -rf "$SAVER"
 mkdir -p "$SAVER/Contents/MacOS"
-export PATH=${GHC_X86:-$HOME/.ghc-x86_64}/bin:$PATH
-stack() { command stack --arch x86_64 --system-ghc --no-install-ghc "$@"; }
-stack build --only-dependencies sdf:lib
-stack exec -- ghc -v1 -O1 -staticlib -i../src -i../native -outputdir "$OUT/haskell" -o "$OUT/haskell/libsaver.a" Saver.hs
-INCLUDE=$(dirname "$(find "$(stack exec -- ghc --print-libdir)/.." -name Rts.h | head -1)")
-clang -arch x86_64 -bundle -fobjc-arc -O2 -mmacosx-version-min=12.0 -I"$INCLUDE" SdfView.m "$OUT/haskell/libsaver.a" \
-  -framework ScreenSaver -framework Cocoa -framework OpenGL -framework Security -liconv -lffi -Wl,-dead_strip -o "$SAVER/Contents/MacOS/sdf"
+stack exec -- ghc -v1 -O1 -i../src -outputdir "$OUT/haskell" -o "$SAVER/Contents/MacOS/generator" Generator.hs
+strip "$SAVER/Contents/MacOS/generator"
+# arm64e for Apple silicon; see SdfView.m
+ARCH=$(uname -m | sed 's/^arm64$/arm64e/')
+clang -arch "$ARCH" -bundle -fobjc-arc -O2 -mmacosx-version-min=12.0 SdfView.m \
+  -framework ScreenSaver -framework Cocoa -framework OpenGL -o "$SAVER/Contents/MacOS/sdf"
 plist sdf saver BNDL "<key>NSPrincipalClass</key><string>SdfView</string>" > "$SAVER/Contents/Info.plist"
+codesign --force --sign - "$SAVER/Contents/MacOS/generator"
 codesign --force --sign - "$SAVER"
 
 if [ "${1:-}" = install ]; then

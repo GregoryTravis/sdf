@@ -57,7 +57,7 @@ for a particular route. Left and right change route, space makes a new random ve
 `i` goes to infinity, `f` is full screen. `mac/build.sh` also makes `mac/build/sdf.app`.
 
 **Mac screensaver** (`mac`): `mac/build.sh install`, then choose sdf in System
-Preferences. On Apple silicon this needs an Intel GHC; see the top of that script.
+Preferences.
 
 **Android** (`android`): `android/build.sh` makes `android/build/sdf.apk`. The generator
 runs on the phone, compiled to WebAssembly by
